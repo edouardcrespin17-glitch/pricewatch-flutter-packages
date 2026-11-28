@@ -1,3 +1,7 @@
+## 6.5.0
+
+* Adds a per-call nonce for interactive authentication, overriding the initialization nonce without changing subsequent requests.
+
 ## 6.4.0
 
 * Adds support for `GoogleSignIn` 10.x.

@@ -1,3 +1,7 @@
+## 7.3.0
+
+* Adds a per-call nonce for interactive authentication, overriding the initialization nonce without changing subsequent requests.
+
 ## 7.2.19
 
 * Renames keep.xml to google_sign_in_keep.xml to avoid collisions with app-level keep rules during resource shrinking.

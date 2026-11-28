@@ -124,6 +124,56 @@ void main() {
   });
 
   group('authenticate', () {
+    for (final initial in <String?>[null, 'initial-fixture']) {
+      test('per-call nonces do not mutate initialization ($initial)', () async {
+        when(mockApi.signIn(any, any)).thenAnswer(
+          (_) async => SignInSuccess(
+            user: UserData(email: _testUser.email, userId: _testUser.id, idToken: 'fake'),
+            accessToken: '',
+            grantedScopes: <String>[],
+          ),
+        );
+        await googleSignIn.init(InitParameters(nonce: initial));
+        for (final nonce in <String?>[null, 'first-fixture', 'second-fixture', null, '']) {
+          await googleSignIn.authenticate(AuthenticateParameters(nonce: nonce));
+        }
+        expect(verify(mockApi.signIn(any, captureAny)).captured, <String?>[
+          initial,
+          'first-fixture',
+          'second-fixture',
+          initial,
+          '',
+        ]);
+      });
+    }
+    for (final code in <GoogleSignInExceptionCode>[
+      GoogleSignInExceptionCode.canceled,
+      GoogleSignInExceptionCode.unknownError,
+    ]) {
+      test('failed call does not retain nonce ($code)', () async {
+        await googleSignIn.init(const InitParameters(nonce: 'initial-fixture'));
+        when(mockApi.signIn(any, any)).thenThrow(GoogleSignInException(code: code));
+        await expectLater(
+          googleSignIn.authenticate(const AuthenticateParameters(nonce: 'failed-fixture')),
+          throwsA(isA<GoogleSignInException>()),
+        );
+        when(mockApi.signIn(any, any)).thenAnswer(
+          (_) async => SignInSuccess(
+            user: UserData(email: _testUser.email, userId: _testUser.id, idToken: 'fake'),
+            accessToken: '',
+            grantedScopes: <String>[],
+          ),
+        );
+        await googleSignIn.authenticate(const AuthenticateParameters(nonce: 'next-fixture'));
+        await googleSignIn.authenticate(const AuthenticateParameters());
+        expect(verify(mockApi.signIn(any, captureAny)).captured, <String?>[
+          'failed-fixture',
+          'next-fixture',
+          'initial-fixture',
+        ]);
+      });
+    }
+
     test('passes nonce if provided', () async {
       const nonce = 'nonce';
       when(mockApi.signIn(any, nonce)).thenAnswer(

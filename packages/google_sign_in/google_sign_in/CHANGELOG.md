@@ -1,3 +1,7 @@
+## 7.3.0
+
+* Adds a per-call nonce for interactive authentication, overriding the initialization nonce without changing subsequent requests.
+
 ## NEXT
 
 * Updates minimum supported SDK version to Flutter 3.41/Dart 3.11.

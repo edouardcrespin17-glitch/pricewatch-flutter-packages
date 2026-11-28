@@ -8,6 +8,16 @@ import 'package:mockito/mockito.dart';
 import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 void main() {
+  test('AuthenticateParameters remains const and backwards compatible', () {
+    const legacy = AuthenticateParameters();
+    const first = AuthenticateParameters(nonce: 'first-fixture');
+    const second = AuthenticateParameters(nonce: 'second-fixture');
+    expect(legacy.nonce, isNull);
+    expect(legacy.scopeHint, isEmpty);
+    expect(first.nonce, 'first-fixture');
+    expect(second.nonce, 'second-fixture');
+  });
+
   group('GoogleSignInPlatform', () {
     test('cannot be implemented with `implements`', () {
       expect(() {

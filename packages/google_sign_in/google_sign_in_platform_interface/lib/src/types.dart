@@ -130,7 +130,16 @@ class AttemptLightweightAuthenticationParameters {
 @immutable
 class AuthenticateParameters {
   /// Creates new authentication parameters.
-  const AuthenticateParameters({this.scopeHint = const <String>[]});
+  const AuthenticateParameters({this.scopeHint = const <String>[], this.nonce});
+
+  /// A nonce for this authentication request only.
+  ///
+  /// If non-null, takes precedence over [InitParameters.nonce]. If null, the
+  /// initialization nonce is used. Must not update the initialization nonce.
+  /// Implementations supporting this parameter must pass it to the provider;
+  /// implementations unable to honor it must reject the request rather than
+  /// silently ignore it. Older implementations may not support this parameter.
+  final String? nonce;
 
   /// A list of scopes that the application will attempt to use/request
   /// immediately.

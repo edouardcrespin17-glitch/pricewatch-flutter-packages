@@ -383,6 +383,50 @@ void main() {
   });
 
   group('authenticate', () {
+    test('forwards per-call nonces without retaining them after success or failure', () async {
+      final GoogleSignIn signIn = GoogleSignIn.instance;
+      await signIn.initialize(nonce: 'initial-fixture');
+      when(mockPlatform.authenticate(any)).thenAnswer(
+        (_) async => const AuthenticationResults(
+          user: defaultUser,
+          authenticationTokens: AuthenticationTokenData(idToken: 'fake'),
+        ),
+      );
+      await signIn.authenticate(nonce: 'first-fixture');
+      await signIn.authenticate(nonce: 'second-fixture');
+      await signIn.authenticate();
+      for (final code in <GoogleSignInExceptionCode>[
+        GoogleSignInExceptionCode.canceled,
+        GoogleSignInExceptionCode.unknownError,
+      ]) {
+        when(mockPlatform.authenticate(any)).thenThrow(GoogleSignInException(code: code));
+        await expectLater(
+          signIn.authenticate(nonce: 'failed-fixture'),
+          throwsA(isA<GoogleSignInException>()),
+        );
+      }
+      when(mockPlatform.authenticate(any)).thenAnswer(
+        (_) async => const AuthenticationResults(
+          user: defaultUser,
+          authenticationTokens: AuthenticationTokenData(idToken: 'fake'),
+        ),
+      );
+      await signIn.authenticate(nonce: 'next-fixture');
+      await signIn.authenticate();
+      final List<AuthenticateParameters> calls = verify(
+        mockPlatform.authenticate(captureAny),
+      ).captured.cast<AuthenticateParameters>();
+      expect(calls.map((p) => p.nonce), <String?>[
+        'first-fixture',
+        'second-fixture',
+        null,
+        'failed-fixture',
+        'failed-fixture',
+        'next-fixture',
+        null,
+      ]);
+    });
+
     test('passes expected paramaters', () async {
       final GoogleSignIn googleSignIn = GoogleSignIn.instance;
 

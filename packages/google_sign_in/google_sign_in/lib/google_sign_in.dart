@@ -502,10 +502,19 @@ class GoogleSignIn {
   /// that do not will ignore [scopeHint]. You should always assume that
   /// [GoogleSignInAuthorizationClient.authorizationForScopes] could return null
   /// even if you pass a [scopeHint] here.
-  Future<GoogleSignInAccount> authenticate({List<String> scopeHint = const <String>[]}) async {
+  /// On Android and iOS, [nonce] overrides the initialization nonce for this
+  /// call only. If null, the initialization nonce is used. This does not change
+  /// the nonce used by subsequent calls or lightweight authentication.
+  ///
+  /// Nonce support requires a platform implementation that supports this
+  /// parameter. The caller is responsible for generating and validating it.
+  Future<GoogleSignInAccount> authenticate({
+    List<String> scopeHint = const <String>[],
+    String? nonce,
+  }) async {
     try {
       final AuthenticationResults result = await GoogleSignInPlatform.instance.authenticate(
-        AuthenticateParameters(scopeHint: scopeHint),
+        AuthenticateParameters(scopeHint: scopeHint, nonce: nonce),
       );
       final account = GoogleSignInAccount._(result.user, result.authenticationTokens);
       if (_createAuthenticationStreamEvents) {

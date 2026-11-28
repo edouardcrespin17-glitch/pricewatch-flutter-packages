@@ -85,6 +85,7 @@ class GoogleSignInAndroid extends GoogleSignInPlatform {
     // Attempt to authorize with minimal interaction.
     final PlatformGoogleIdTokenCredential? credential = await _authenticate(
       useButtonFlow: true,
+      nonce: params.nonce,
       throwForNoAuth: true,
       // Ignored, since useButtonFlow is true.
       nonButtonFlowOptions: _LightweightAuthenticationOptions(
@@ -168,6 +169,7 @@ class GoogleSignInAndroid extends GoogleSignInPlatform {
     required bool useButtonFlow,
     required _LightweightAuthenticationOptions nonButtonFlowOptions,
     bool throwForNoAuth = false,
+    String? nonce,
   }) async {
     final GetCredentialResult authnResult = await _hostApi.getCredential(
       GetCredentialRequestParams(
@@ -178,7 +180,7 @@ class GoogleSignInAndroid extends GoogleSignInPlatform {
         ),
         serverClientId: _serverClientId,
         hostedDomain: _hostedDomain,
-        nonce: _nonce,
+        nonce: nonce ?? _nonce,
       ),
     );
     switch (authnResult) {
